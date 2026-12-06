@@ -1,9 +1,43 @@
 import { useState, useEffect } from 'react';
 import { Link } from 'react-router-dom';
 
+const LIVE_POLL_MS = 60_000;
+
+/** true mentre il canale Twitch del club è in diretta (vedi api/live.js); in caso di errore la voce LIVE resta nascosta */
+const useIsLive = () => {
+  const [isLive, setIsLive] = useState(false);
+
+  useEffect(() => {
+    let cancelled = false;
+    const check = async () => {
+      if (document.hidden) return;
+      try {
+        const r = await fetch('/api/live');
+        const data = r.ok ? await r.json() : null;
+        if (!cancelled) setIsLive(Boolean(data?.live));
+      } catch {
+        if (!cancelled) setIsLive(false);
+      }
+    };
+
+    check();
+    const timer = window.setInterval(check, LIVE_POLL_MS);
+    // tornando sulla scheda si aggiorna subito, senza aspettare il prossimo giro
+    document.addEventListener('visibilitychange', check);
+    return () => {
+      cancelled = true;
+      window.clearInterval(timer);
+      document.removeEventListener('visibilitychange', check);
+    };
+  }, []);
+
+  return isLive;
+};
+
 const Header = () => {
   const [isOpen, setIsOpen] = useState(false);
   const [isScrolled, setIsScrolled] = useState(false);
+  const isLive = useIsLive();
 
   // Effetto per rilevare lo scroll della pagina
   useEffect(() => {
@@ -55,11 +89,13 @@ const Header = () => {
         {/* Desktop Navigation */}
         <nav className="main-navigation desktop-nav">
           <ul className="nav-menu">
-            {/* <li className="menu-item">
-              <Link to="/streaming" style={{ display: 'flex', alignItems: 'center' }}>
-                LIVE <span className="pulse-dot-red"></span>
-              </Link>
-            </li> */}
+            {isLive && (
+              <li className="menu-item">
+                <Link to="/streaming" style={{ display: 'flex', alignItems: 'center' }}>
+                  LIVE <span className="pulse-dot-red" aria-hidden="true"></span>
+                </Link>
+              </li>
+            )}
             <li className="menu-item">
               <Link to="/">HOME</Link>
             </li>
@@ -92,6 +128,13 @@ const Header = () => {
             </li>
           </ul>
         </nav>
+
+        {/* LIVE sempre in vista su mobile, senza dover aprire il menu */}
+        {isLive && (
+          <Link to="/streaming" className="header-live-mobile" aria-label="Guarda la diretta">
+            LIVE <span className="pulse-dot-red" aria-hidden="true"></span>
+          </Link>
+        )}
 
         {/* Mobile Menu Button */}
         <button
@@ -131,12 +174,13 @@ const Header = () => {
               {/* <li className="mobile-menu-item">
                 <Link to="/schedina" onClick={() => setIsOpen(false)}>Schedina</Link>
               </li> */}
-              {/* Streaming nascosto per ora: la pagina resta raggiungibile da /streaming
-              <li className="mobile-menu-item">
-                <Link to="/streaming" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center' }}>
-                  LIVE <span className="pulse-dot-red"></span>
-                </Link>
-              </li> */}
+              {isLive && (
+                <li className="mobile-menu-item">
+                  <Link to="/streaming" onClick={() => setIsOpen(false)} style={{ display: 'flex', alignItems: 'center' }}>
+                    LIVE <span className="pulse-dot-red" aria-hidden="true"></span>
+                  </Link>
+                </li>
+              )}
               {/* <li className="mobile-menu-item">
                 <Link to="/store" onClick={() => setIsOpen(false)}>STORE</Link>
               </li> */}

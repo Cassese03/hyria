@@ -94,6 +94,16 @@ const ScrollToTop = () => {
 
 const AppContent = () => {
   const location = useLocation();
+
+  // la diretta esce pulita: niente header, footer né loader, solo il player
+  if (location.pathname === '/streaming') {
+    return (
+      <Suspense fallback={<div className="stream-only" />}>
+        <Streaming />
+      </Suspense>
+    );
+  }
+
   return (
     <>
       <FirstVisitLoader />
@@ -115,7 +125,6 @@ const AppContent = () => {
               <Route path="/carrello" element={<Cart />} />
               <Route path="/calendario" element={<Calendario />} />
               <Route path="/contatti" element={<Contact />} />
-              <Route path="/streaming" element={<Streaming />} />
               <Route path="/spogliatoio" element={<Spogliatoio />} />
               <Route path="/schedina" element={<HyriaBettingPage />} />
               <Route path="/privacy-policy" element={<PrivacyPolicy />} />
