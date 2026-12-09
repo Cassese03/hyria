@@ -95,12 +95,15 @@ const ScrollToTop = () => {
 const AppContent = () => {
   const location = useLocation();
 
-  // la diretta esce pulita: niente header, footer né loader, solo il player
+  // la diretta esce pulita: solo header e player, niente footer né loader
   if (location.pathname === '/streaming') {
     return (
-      <Suspense fallback={<div className="stream-only" />}>
-        <Streaming />
-      </Suspense>
+      <>
+        <Header />
+        <Suspense fallback={<div className="stream-only" />}>
+          <Streaming />
+        </Suspense>
+      </>
     );
   }
 

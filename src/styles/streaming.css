@@ -677,11 +677,17 @@
   color: white;
 }
 
-/* Pagina /streaming pulita: solo il player a tutto schermo */
+/* Pagina /streaming pulita: header + player che riempie il resto dello schermo */
 .stream-only {
   position: fixed;
-  inset: 0;
+  inset: 60px 0 0 0; /* sotto l'header fisso, come il pt-[60px] del <main> */
   background: #000;
+}
+
+@media (min-width: 768px) {
+  .stream-only {
+    top: 70px;
+  }
 }
 
 .stream-only iframe {
